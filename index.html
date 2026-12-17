@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- 올해의 말씀 v1 (2026-12-17) : 성경 전체에서 한 해 붙들 말씀을 뽑고, 수묵화 말씀 카드로 저장하는 앱 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EFE4">
+<title>올해의 말씀</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Brush+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="splash" class="splash" aria-hidden="true"><div class="splash-ink"></div><p>올해의 말씀</p></div>
+
+<header class="top">
+  <span class="ms" aria-hidden="true">menu_book</span>
+  <h1 id="top-title">올해의 말씀</h1>
+  <button class="icon-btn" id="btn-set" aria-label="설정 열기"><span class="ms" aria-hidden="true">settings</span></button>
+</header>
+
+<main id="main">
+  <!-- 뽑기 -->
+  <section id="v-home" class="view">
+    <div class="hero">
+      <p class="eyebrow" id="home-year"></p>
+      <h2 class="hero-title" id="home-title">한 해 붙들 말씀</h2>
+      <p class="hero-sub" id="home-sub">성경 전체 31,103절 가운데 한 절을 받습니다. 한 해에 한 번만 뽑을 수 있어요.</p>
+    </div>
+    <div id="home-body"></div>
+  </section>
+
+  <!-- 말씀 + 카드 -->
+  <section id="v-word" class="view" hidden>
+    <button class="back" id="word-back"><span class="ms" aria-hidden="true">arrow_back</span>돌아가기</button>
+    <div class="hero">
+      <p class="eyebrow" id="w-eyebrow"></p>
+      <h2 class="addr" id="w-addr"></h2>
+      <p class="hero-sub" id="w-ctx"></p>
+    </div>
+
+    <details class="drawer" id="d-text" open>
+      <summary><span>말씀</span><span class="state" id="d-text-state">개역한글</span></summary>
+      <div class="drawer-body">
+        <label for="w-text" class="lbl">개역한글 본문이 들어 있어요. 성경을 펴서 개역개정으로 고쳐 적어도 됩니다.</label>
+        <textarea id="w-text" rows="5"></textarea>
+        <div class="row">
+          <button class="btn sm" id="w-reset">처음 본문으로</button>
+          <span class="hint" id="w-saved"></span>
+        </div>
+      </div>
+    </details>
+
+    <details class="drawer" id="d-ctx">
+      <summary><span>이 말씀의 문맥</span><span class="state" id="d-ctx-state"></span></summary>
+      <div class="drawer-body"><div id="w-para" class="para"></div></div>
+    </details>
+
+    <details class="drawer" id="d-q">
+      <summary><span>묵상 질문 세 가지</span><span class="state">형제들과 함께</span></summary>
+      <div class="drawer-body">
+        <ol class="qs">
+          <li>이 단락에서 하나님은 어떤 분으로 드러나시나요?</li>
+          <li>이 말씀이 <span id="q-year"></span>년의 나에게 하시는 말씀은 무엇일까요?</li>
+          <li>함께한 사람들은 이 말씀이 나에게 어떻게 들리나요?</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="drawer" id="d-card" open>
+      <summary><span>말씀 카드</span><span class="state" id="d-card-state">세로형</span></summary>
+      <div class="drawer-body">
+        <p class="lbl">크게 쓸 구절을 눌러 고르세요. 처음과 끝 낱말을 차례로 누르면 됩니다.</p>
+        <div id="w-words" class="words"></div>
+        <div class="card-wrap"><canvas id="card" aria-label="말씀 카드 미리 보기"></canvas></div>
+        <p class="lbl">모양</p>
+        <div class="seg" id="seg-shape">
+          <button data-v="tall" class="on">세로형</button><button data-v="square">정방형</button>
+        </div>
+        <p class="lbl">배치</p>
+        <div class="seg" id="seg-layout">
+          <button data-v="flow" class="on">가로 흘림</button><button data-v="vertical">세로쓰기</button><button data-v="big">한 구절 크게</button>
+        </div>
+        <p class="lbl">바탕 <span id="bg-name" class="hint"></span></p>
+        <div id="bg-strip" class="strip"></div>
+        <button class="btn primary wide" id="btn-save"><span class="ms" aria-hidden="true">download</span>그림으로 저장</button>
+        <p class="hint center">세로형은 휴대폰 배경화면에, 정방형은 단톡방과 인쇄에 맞아요.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 내 말씀 -->
+  <section id="v-mine" class="view" hidden>
+    <div class="hero"><p class="eyebrow">해마다 받은 말씀</p><h2 class="hero-title">내 말씀</h2></div>
+    <div id="mine-body"></div>
+  </section>
+
+  <!-- 지인 -->
+  <section id="v-friends" class="view" hidden>
+    <div class="hero"><p class="eyebrow">내가 뽑아 주는 말씀</p><h2 class="hero-title">함께하는 사람들</h2>
+      <p class="hero-sub">이름을 등록하고, 그분을 위해 기도한 뒤 말씀을 뽑아 카드로 전해 주세요.</p></div>
+    <div id="friends-body"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="화면 이동">
+  <button data-go="home" class="on"><span class="ms" aria-hidden="true">auto_stories</span>뽑기</button>
+  <button data-go="mine"><span class="ms" aria-hidden="true">bookmark</span>내 말씀</button>
+  <button data-go="friends"><span class="ms" aria-hidden="true">group</span>함께</button>
+</nav>
+
+<!-- 설정 서랍 -->
+<div class="sheet-bg" id="sheet-bg" hidden></div>
+<aside class="sheet" id="sheet" hidden aria-label="설정">
+  <div class="sheet-head"><h2>설정</h2><button class="icon-btn" id="btn-set-x" aria-label="설정 닫기"><span class="ms" aria-hidden="true">close</span></button></div>
+  <div class="sheet-sec">
+    <p class="lbl">계정</p>
+    <div id="acct"></div>
+  </div>
+  <div class="sheet-sec">
+    <p class="lbl">글자 크기</p>
+    <div class="seg" id="seg-font"><button data-v="1">보통</button><button data-v="1.12">크게</button><button data-v="1.25">아주 크게</button></div>
+  </div>
+  <div class="sheet-sec">
+    <p class="lbl">화면 밝기</p>
+    <div class="seg" id="seg-theme"><button data-v="light">밝게</button><button data-v="dark">어둡게</button><button data-v="auto">기기 따라</button></div>
+  </div>
+  <div class="sheet-sec small">
+    <p class="lbl">출처</p>
+    <p>성경 본문: 개역한글 (공개 자료) · 단락 구분: World English Bible (공개 자료)</p>
+    <p>글꼴: 고운바탕, 나눔손글씨 붓, IBM Plex Sans KR · 도장 글씨: EBS 훈민정음체</p>
+    <p id="ver">v1.1 · 2026.12.17</p>
+  </div>
+</aside>
+
+<!-- 알림 줄, 가입 창 -->
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="dlg">
+  <form method="dialog" id="dlg-form">
+    <h2 id="dlg-title"></h2>
+    <p id="dlg-msg" class="hint"></p>
+    <label for="dlg-in" class="lbl" id="dlg-lbl"></label>
+    <input id="dlg-in" type="text" maxlength="20" autocomplete="off">
+    <div class="row end"><button class="btn" value="cancel">취소</button><button class="btn primary" value="ok" id="dlg-ok">확인</button></div>
+  </form>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
+<script src="firebase-config.js" defer></script>
+<script src="bgs.js" defer></script>
+<script src="seal.js" defer></script>
+<script src="card.js" defer></script>
+<script src="app.js" defer></script>
+<script src="https://artist4rhythm-hub.github.io/hyunwoo-control/connect.js" data-app="olhae-malsseum" defer></script>
+</body>
+</html>
