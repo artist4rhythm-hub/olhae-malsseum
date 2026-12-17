@@ -1,4 +1,5 @@
-// 올해의 말씀 v1 — 말씀 카드 그리기 (수묵화 윗그림 + 한지 바탕 + 아트 글씨 + 도장)
+// 올해의 말씀 v1.2 — 말씀 카드 그리기 (v1.2: 옛 폰에서 도장 모양을 못 그리면 네모 도장만 그림)
+// 처음 v1 — (수묵화 윗그림 + 한지 바탕 + 아트 글씨 + 도장)
 (function(){
   const INK='#1F1B16', SUB='#4A433A';
   const SERIF='"Gowun Batang", serif', BRUSH='"Nanum Brush Script", "Gowun Batang", serif';
@@ -36,7 +37,7 @@
     ctx.save(); ctx.translate(x,y); ctx.scale(size/100,size/100);
     ctx.fillStyle='#B23A2E'; rr(ctx,2,2,96,96,9); ctx.fill();
     ctx.strokeStyle='#FBF3E6'; ctx.lineWidth=1.6; rr(ctx,7.5,7.5,85,85,5); ctx.stroke();
-    ctx.fillStyle='#FBF3E6'; ctx.fill(new Path2D(window.SEAL_PATH||''));
+    try{ ctx.fillStyle='#FBF3E6'; ctx.fill(new Path2D(window.SEAL_PATH||'')); }catch(e){}
     ctx.restore();
   }
   function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 올해의 말씀 v1 (2026-12-17) : 성경 전체에서 한 해 붙들 말씀을 뽑고, 수묵화 말씀 카드로 저장하는 앱 -->
+<!-- 올해의 말씀 v1.2 (2026-12-17) : 구형 폰에서도 열리게 고침 (묻는 창 · 간격 · 그림 형식 · 저장 방법) / 처음: v1 (2026-12-17) : 성경 전체에서 한 해 붙들 말씀을 뽑고, 수묵화 말씀 카드로 저장하는 앱 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -134,21 +134,30 @@
     <p class="lbl">출처</p>
     <p>성경 본문: 개역한글 (공개 자료) · 단락 구분: World English Bible (공개 자료)</p>
     <p>글꼴: 고운바탕, 나눔손글씨 붓, IBM Plex Sans KR · 도장 글씨: EBS 훈민정음체</p>
-    <p id="ver">v1.1 · 2026.12.17</p>
+    <p id="ver">v1.2 · 2026.12.17</p>
   </div>
 </aside>
 
 <!-- 알림 줄, 가입 창 -->
 <div id="toast" class="toast" role="status" hidden></div>
-<dialog id="dlg">
-  <form method="dialog" id="dlg-form">
+<div class="modal-bg" id="dlg" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
     <h2 id="dlg-title"></h2>
     <p id="dlg-msg" class="hint"></p>
     <label for="dlg-in" class="lbl" id="dlg-lbl"></label>
     <input id="dlg-in" type="text" maxlength="20" autocomplete="off">
-    <div class="row end"><button class="btn" value="cancel">취소</button><button class="btn primary" value="ok" id="dlg-ok">확인</button></div>
-  </form>
-</dialog>
+    <div class="row end"><button type="button" class="btn" id="dlg-cancel">취소</button><button type="button" class="btn primary" id="dlg-ok">확인</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="shot" hidden>
+  <div class="modal shot">
+    <h2>그림을 길게 눌러 저장하세요</h2>
+    <p class="hint">그림을 길게 누르면 ‘사진에 저장’ 또는 ‘이미지 저장’이 나옵니다.</p>
+    <img id="shot-img" alt="말씀 카드">
+    <div class="row end"><button type="button" class="btn primary" id="shot-x">닫기</button></div>
+  </div>
+</div>
+<div id="errbar" class="errbar" hidden></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>

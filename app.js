@@ -1,4 +1,5 @@
-// 올해의 말씀 v1.1 (2026-12-17) — 파일을 한 폴더에 모음(올리기 쉽게), 앱 전용 아이콘
+// 올해의 말씀 v1.2 (2026-12-17) — 구형 폰 대비: 묻는 창을 직접 만든 창으로, webp 를 못 읽으면 jpg, 저장이 안 되면 길게 눌러 저장, 오류를 화면에 표시
+// v1.1 (2026-12-17) — 파일을 한 폴더에 모음(올리기 쉽게), 앱 전용 아이콘
 // 무엇을: 성경 전체에서 한 해 말씀 한 절을 뽑고, 문맥과 함께 보고, 수묵화 말씀 카드로 저장한다.
 // 로그인 없이도 쓰고, 구글로 로그인하면 내 말씀이 계정에 남고 함께하는 사람의 말씀도 뽑아 줄 수 있다.
 (function(){
@@ -10,6 +11,7 @@ let BOOKS=[], PARA=[], TOTAL=0; const textCache={};
 let st=load(); let user=null, db=null, auth=null;
 let cur=null; // {pid, year}
 let saveT=null, pick=null;
+const OLD=/[?&]old=1/.test(location.search); // 주소 끝에 ?old=1 을 붙이면 구형 폰 방식으로 열어 볼 수 있음
 
 function load(){ try{ return Object.assign({people:{me:{name:'',draws:{}}},set:{fs:'1',theme:'auto'}}, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return {people:{me:{name:'',draws:{}}},set:{fs:'1',theme:'auto'}}; } }
 function persist(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
@@ -143,7 +145,12 @@ async function saveImage(){
     if(matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files:[file]})){
       try{ await navigator.share({files:[file],title:'올해의 말씀'}); return; }catch(e){ if(e&&e.name==='AbortError') return; }
     }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    const a=document.createElement('a');
+    const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(OLD||ios||!('download' in a)){ // 파일로 내려받기가 안 되는 폰: 그림을 띄워 길게 눌러 저장
+      $('shot-img').src=$('card').toDataURL('image/jpeg',.92); $('shot').hidden=false; return;
+    }
+    a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast('그림을 저장했어요.');
   },'image/png');
 }
@@ -196,8 +203,10 @@ function ask({title,msg,label,input,ok,value}){
   return new Promise(res=>{
     const d=$('dlg'); $('dlg-title').textContent=title; $('dlg-msg').textContent=msg||''; $('dlg-ok').textContent=ok||'확인';
     $('dlg-lbl').hidden=$('dlg-in').hidden=!input; $('dlg-lbl').textContent=label||''; $('dlg-in').value=value||'';
-    d.onclose=()=>{ const yes=d.returnValue==='ok'; res(input?(yes&&$('dlg-in').value.trim()?$('dlg-in').value.trim():null):yes); };
-    d.showModal(); if(input) $('dlg-in').focus();
+    const done=yes=>{ d.hidden=true; res(input?(yes&&$('dlg-in').value.trim()?$('dlg-in').value.trim():null):yes); };
+    $('dlg-ok').onclick=()=>done(true); $('dlg-cancel').onclick=()=>done(false);
+    $('dlg-in').onkeydown=e=>{ if(e.key==='Enter') done(true); };
+    d.hidden=false; if(input) try{ $('dlg-in').focus(); }catch(e){}
   });
 }
 
@@ -260,10 +269,19 @@ function bind(){
     $('d-text-state').textContent='직접 고쳐 적음'; renderWords(); clearTimeout(drawCard.t); drawCard.t=setTimeout(drawCard,300); touch(); };
   $('w-reset').onclick=async()=>{ const d=drawOf(cur.pid,cur.year); const t=await bookText(d.b); d.text=t[d.c-1][d.v-1]; savePerson(cur.pid); openWord(cur.pid,cur.year,cur.from); };
   $('btn-save').onclick=saveImage;
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applySettings);
+  $('shot-x').onclick=()=>{ $('shot').hidden=true; $('shot-img').removeAttribute('src'); };
+  try{ const mq=matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change',applySettings); else if(mq.addListener) mq.addListener(applySettings); }catch(e){}
   window.addEventListener('error',e=>{ try{ window.dispatchEvent(new CustomEvent('app-error',{detail:{msg:String(e.message||''),at:(e.filename||'')+':'+(e.lineno||'')}})); }catch(_){} });
 }
+// ── 구형 폰 살피기: 간격(gap) · webp 그림을 아는지 확인하고, 모르면 다른 방법으로
+function showErr(m){ try{ const b=$('errbar'); b.textContent='문제가 생겼어요: '+m; b.hidden=false; b.onclick=()=>b.hidden=true; }catch(e){} }
+function checkGap(){ try{ const f=document.createElement('div'); f.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden'; f.appendChild(document.createElement('div')); f.appendChild(document.createElement('div')); document.body.appendChild(f); const ok=f.scrollHeight===1; f.remove?f.remove():document.body.removeChild(f); return ok; }catch(e){ return false; } }
+function checkWebp(){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i.width===1); i.onerror=()=>res(false); i.src='data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA'; setTimeout(()=>res(false),1500); }); }
 async function start(){
+  window.addEventListener('error',e=>showErr(String(e.message||'')+' ('+String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+')'));
+  window.addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason||'')));
+  if(OLD||!checkGap()) document.documentElement.className+=' no-gap';
+  if(OLD||!(await checkWebp())) window.BGS.forEach(b=>b.src=b.src.replace('.webp','.jpg'));
   applySettings(); bind();
   try{ await loadData(); }catch(e){ $('home-body').innerHTML='<div class="empty"><p>성경 자료를 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p></div>'; return; }
   if(fbReady()){
